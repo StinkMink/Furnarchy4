@@ -1,0 +1,25 @@
+# Furnarchy 4 1.2.1 - SHA-256 checksums
+# Check a file with:  sha256sum -c SHA256SUMS-1.2.1.txt  (or compare by eye)
+
+# Complete package (proxy and all modules)
+c52c2159d3716af9f114f95b5c3ab1cc0cc923ca6bbd9d358b9309cc7594c4a3  Furnarchy4-win32-nocurses-1.2.1.zip
+
+# Proxy pack (the base of every custom download)
+ff4b2e7a3e68b29547e6a1c60abaec6af1b6cc139b958545b7754aba12ca15d0  base-1.2.1.zip
+
+# Module packs (one per module, merged into a custom download)
+571ef96b04a297b82b8a98a71bda0d20b270fc796c7a9320c734ceb9f01802a9  amp-1.0.6.zip
+2fa2ab53497c6e29acde9cd06da417ee33ca1c178cb88c585b6efbf0d3e8bb15  autoresponder-1.0.1.zip
+81f360a9769468dab2f89ce2db342e52485c3d1981e36a819c30f541b03cffa0  chatlog-1.0.1.zip
+9bbb4a46eae3281a6745883b8edce71fce41a3204540be9e43ae0bbb3677ac09  chatty-1.0.0.zip
+8702e79ff13ab600c172ba0f76e5f3242d55a471296f304feb0153fc526819b6  diceoffate-1.0.0.zip
+bd9174bf16256ba11e98ab6be69fb257c77aca9648afd58aee6ad7e4b59d9a9d  director-1.0.1.zip
+d8364d7ddf3ea848a988fc1221a17ef8135d1efc7536a757e3294bf324bc6d28  dreambot-1.0.0.zip
+d5134de04b4fb328a574b70724f3a612d8c03e2eb761dbdb6e4cc539c3b9d354  dreamloc-1.0.0.zip
+c987835f4f26e438814611f0aa11d34154fe421c0d047c57cebba081db2176c0  ferretgatchi-1.0.0.zip
+24c71800c4b11c5317aa317641007d7dba12af14dc5c56b5443fdb1823988d32  furetro-1.0.6.zip
+1d067d884227a2d7400a65d2dd95d51a9fbb7cf502629748b2fcc13547dce445  outfits-1.1.1.zip
+4e1db14d46d79dc51b6fb2773777f7676397413ee3b81bb440c7eefbabda296b  parlor-1.0.0.zip
+f6f765a3f3ada3b29fcadb135d168d0a0e89b70179a6ecfb83f89412ce37e6dd  quirky-1.0.0.zip
+9bc0c5f5db8806eca09ca114b0492c98eb555403fbd4e4aeade0f1d1397d6e45  toaster-1.0.0.zip
+393bd2ac5a53e30f595fb83d67d252c111a17d5264474d3c31a64b0f30ddac9c  translate-1.0.2.zip
