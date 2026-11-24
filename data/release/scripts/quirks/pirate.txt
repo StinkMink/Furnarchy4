@@ -1,0 +1,32 @@
+name: Pirate
+about: Ye, aye, matey and dropped g's, plus an occasional Arr!
+word: you = ye
+word: your = yer
+word: yours = yers
+word: my = me
+word: yes = aye
+word: hello = ahoy
+word: hi = ahoy
+word: hey = ahoy
+word: friend = matey
+word: friends = mateys
+word: the = th'
+word: is = be
+word: are = be
+word: am = be
+word: of = o'
+word: to = t'
+word: money = booty
+word: stop = avast
+word: no = nay
+word: sir = cap'n
+word: boss = cap'n
+word: food = grub
+word: drink = grog
+swap: /ing$/i = in'
+maybe-end: 25 = Arr!
+maybe-start: 10 = Yarr,
+maybe-start: 8 = Avast!
+maybe-start: 8 = Now ye listen 'ere...
+maybe-end: 10 = yo-ho-ho
+maybe-end: 8 = *glug*

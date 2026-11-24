@@ -1,0 +1,11 @@
+Furnarchy module: Ferretgatchi
+Version: 1.0.0
+
+How to read this file: the Version line above is this module's own number. It goes up by 1 in the last place for a fix,
+in the middle place for a new feature, and in the first place for a big rewrite. Every release adds a block under
+"Changes" (newest first), and the latest ones are shown next to the module.
+
+Changes
+-------
+1.0.0
+- First numbered release (shipped with Furnarchy 4 build 1.1.1).

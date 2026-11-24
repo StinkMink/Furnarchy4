@@ -1,0 +1,4 @@
+animals: otter badger falcon panther giraffe penguin dolphin squirrel hedgehog raccoon kangaroo jaguar lynx walrus ferret coyote beaver parrot lizard dragon wolf fox rabbit tiger eagle moose
+food: pancake noodle cookie cheese banana popcorn sandwich pumpkin chocolate pretzel burrito waffle cupcake mango lemonade pizza cinnamon honey
+places: castle forest island volcano village harbor meadow library mountain desert canyon glacier lighthouse tavern garden bridge cavern
+things: lantern compass blanket kettle trumpet balloon backpack umbrella telescope treasure mirror candle anchor puzzle rainbow bicycle

@@ -1,0 +1,7 @@
+name: Lisp
+about: s and z become th.
+swap: s = th
+swap: S = Th
+swap: z = th
+swap: Z = Th
+swap: c(?=[ei]) = th

@@ -1,0 +1,8 @@
+name: Leet
+about: 1337 sp34k.
+swap: /a/i = 4
+swap: /e/i = 3
+swap: /i/i = 1
+swap: /o/i = 0
+swap: /s/i = 5
+swap: /t/i = 7

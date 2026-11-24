@@ -1,0 +1,65 @@
+# ======================================================================
+#  HOW TO MAKE A TYPING QUIRK
+# ======================================================================
+#  Every .txt file in this folder (scripts\quirks) is one quirk. Copy this
+#  file, give the copy a new name (for example  my-quirk.txt ), edit it, then
+#  type  @quirk my-quirk  in the game (or pick it in the Quirky window: right-click its icon). New files are noticed within a few
+#  seconds; no restart needed. The file name (without .txt) is the word you
+#  type after  @quirk .  Use letters, digits and dashes.
+#
+#  Lines that start with # are comments and are ignored. Every other line is
+#  one rule of the form    keyword: value
+#  Rules are applied in a fixed order, no matter how they are arranged in the
+#  file:  word -> swap -> stutter -> stretch -> case -> reverse (words) -> text -> reverse (text) -> start/end.
+#  Only what YOU send (say, and optionally emotes and whispers) is changed.
+# ======================================================================
+
+# The name and one-line description shown in @quirk list and on the settings page.
+name: Example (teaching sample)
+about: A harmless demo: fancy words, a sprinkle of drama, and a flourish.
+
+# word: replaces a WHOLE word (not case sensitive). A capital first letter is kept.
+#   "Hello there" becomes "Greetings there"
+word: hello = greetings
+word: hi = greetings
+word: friend = dear friend
+word: yes = indeed
+
+# swap: changes pieces INSIDE each word. The part before " = " is a pattern
+# (a "regular expression"), the part after is what it becomes.
+#   - letters match themselves:        swap: ph = f
+#   - [abc] means any one of a, b, c:  swap: [aeiou] = *
+#   - $ means "at the end of the word", \b means a word edge
+#   - $1 puts back what ( ) matched:   swap: (a)(a) = $1
+#   - normally upper and lower case are different; put /i after the pattern
+#     to ignore case:  swap: /colour/i = color
+# This one turns a word ending in "ly" into "ly~":
+swap: ly$ = ly~
+
+# text: like swap, but looks at the WHOLE message instead of single words.
+#   "good night" anywhere in the message becomes "good night, sweet dreams"
+text: /good night/i = good night, sweet dreams
+
+# stutter: N  = N percent of the words (3+ letters) start with a doubled
+# first letter ("h-hello"). Try 20 or 30. 0 turns it off (as does leaving it out).
+stutter: 0
+
+# stretch: N  = N percent of the words get their last vowel doubled ("soooo").
+stretch: 0
+
+# case: upper | lower | mock    (mock = aLtErNaTiNg). Leave it out to keep your case.
+# case: upper
+
+# reverse: text   says the whole message backwards;  reverse: words  spells each word backwards.
+# reverse: text
+
+# start: text   always added before your message.
+# end: text     always added after your message.
+# maybe-start: / maybe-end:  N = text   added only N percent of the time.
+maybe-end: 20 = *flourish*
+
+# That is everything. Tips:
+#  * Start with one rule, test it, then add more.
+#  * If a line is wrong the quirk still works; the bad line is just skipped.
+#  * @quirk list shows every quirk, @quirk off turns it off again.
+#  * Words containing  { } < > | % * _ ` # @ \  or links are never touched.

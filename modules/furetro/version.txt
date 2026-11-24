@@ -1,0 +1,29 @@
+Furnarchy module: Furetro
+Version: 1.0.6
+
+How to read this file: the Version line above is this module's own number. It goes up by 1 in the last place for a fix,
+in the middle place for a new feature, and in the first place for a big rewrite. Every release adds a block under
+"Changes" (newest first), and the latest ones are shown next to the module.
+
+Changes
+-------
+1.0.6
+- DOOM and Wolfenstein engine copies get random names, are created exclusively and stay locked until loaded.
+
+1.0.5
+- Box art: when thumbnails.libretro.com has no picture for a game, Furetro now also tries the libretro-thumbnails repository on GitHub.
+
+1.0.4
+- Box art: every step is written to furetro_debug.log (modules\furetro\retro\) so a failure can be found. Old "no thumbnail on the server" notes (*.none) from earlier builds are ignored and removed.
+
+1.0.3
+- Box art downloads work again: the download code is back to how it was before 1.0.2 (still https only). A "not on the server" note for a missing thumbnail is forgotten after a week. Failed thumbnail downloads are written to furetro_debug.log.
+
+1.0.2
+- Downloads (database, thumbnails, cheats) accept https only and never follow a redirect to plain http.
+
+1.0.1
+- Windows graphics, input and Vulkan libraries are loaded from the Windows folder only.
+
+1.0.0
+- First numbered release (shipped with Furnarchy 4 build 1.1.1).

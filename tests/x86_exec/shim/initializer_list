@@ -1,0 +1,12 @@
+#pragma once
+namespace std {
+template <class T> class initializer_list {
+  const T* b_; unsigned int n_;
+  constexpr initializer_list(const T* b, unsigned int n) : b_(b), n_(n) {}
+ public:
+  constexpr initializer_list() : b_(nullptr), n_(0) {}
+  constexpr const T* begin() const { return b_; }
+  constexpr const T* end() const { return b_ + n_; }
+  constexpr unsigned int size() const { return n_; }
+};
+}

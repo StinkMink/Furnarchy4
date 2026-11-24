@@ -1,0 +1,69 @@
+/************************************************************************/
+/* fixurl.gm                                                            */
+/* Converts character sequences in URLs that Furcadia censors (or       */
+/* handles badly) into their %XX form so the link still works.          */
+/* Works on what you say, shout and emote.                              */
+/************************************************************************/
+global g_bad = { "fuck", "fag", "shit", "slut", "ass", "arse", "cum", "cunt", "whore", "tit" };
+
+// Turns the first letter of each censored word inside url into %XX.
+global fixWords = function( url )
+{
+   global g_bad;
+   out = "";
+   i = 0;
+   n = length( url );
+   while (i < n)
+   {
+      hit = false;
+      foreach (w in g_bad)
+      {
+         l = length( w );
+         if (i + l <= n && !strCaseCmp( strSub( url, i, l ), w ))
+         {
+            out = out + "%" + uintToString( url[ i ], 16, 2 );
+            i += 1;
+            hit = true;
+            break;
+         }
+      }
+      if (!hit)
+      {
+         out = out + strSub( url, i, 1 );
+         i += 1;
+      }
+   }
+   return out;
+};
+
+global fixUrl = function( url )
+{
+   url = reSubst2( url, ",", "%2C", "g" );
+   url = reSubst2( url, "\\(", "%28", "g" );
+   url = reSubst2( url, "\\)", "%29", "g" );
+   url = reSubst2( url, "\\*", "%2A", "g" );
+   return fixWords( url );
+};
+
+global onOutbound = function( line, from, num )
+{
+   // Says, shouts, emotes.
+   if (line[ 0 ] != '"' && line[ 0 ] != '-' && line[ 0 ] != ':') { return; }
+   left = strSub( line, 0, 1 );
+   right = strSub( line, 1 );
+   changed = false;
+   while (length( right ))
+   {
+      if (!reMatch( right, `/^(.*?)(https?:\/\/|ftp:\/\/|www\.)/i` )) { break; }
+      pre = reCap( 1 ) + reCap( 2 );
+      right = strSub( right, length( pre ) );
+      reMatch( right, `/^\S*/` );
+      url = reCap( 0 );
+      right = strSub( right, length( url ) );
+      fixed = fixUrl( url );
+      if (fixed != url) { changed = true; }
+      left = left + pre + fixed;
+   }
+   if (!changed) { return; }
+   return left + right;
+};

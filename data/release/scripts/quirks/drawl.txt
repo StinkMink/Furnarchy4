@@ -1,0 +1,3 @@
+name: Drawl
+about: Stretched vowels.
+stretch: 100

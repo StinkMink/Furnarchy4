@@ -1,0 +1,3 @@
+name: Quiet
+about: all lowercase.
+case: lower

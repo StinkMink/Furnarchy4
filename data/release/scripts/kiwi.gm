@@ -1,0 +1,216 @@
+/************************************************************************/
+/* kiwi.gm                                                              */
+/* Turns people into kiwis (species 105) and remembers it!              */
+/*   @kiwi            then look at people to kiwify them (Esc stops)    */
+/*   @kiwi NAME       kiwifies NAME right away                          */
+/*   @unkiwi [NAME]   restores NAME (or whoever you look at)            */
+/*   @kiwi list       shows who is a kiwi                               */
+/* How: the species lives in the colour code, so this rewrites the      */
+/* colour code of the avatar lines the server sends. Frames are left    */
+/* alone (changing them makes people sit in the 3.x client).            */
+/************************************************************************/
+import( "keys" );
+
+global KIWI_SPECIES = 105;
+
+global g_kiwis = {};      // names, lower case, in a table used as a set: g_kiwis["name"] = true
+global g_guid  = {};      // guid -> name, for avatars we have seen
+global g_orig  = {};      // guid -> the colour code they really have
+global g_mode  = 0;       // 1 = kiwify whoever is looked at, -1 = restore, 0 = off
+
+global onRun = function( args )
+{
+   global g_kiwis; global g_guid; global g_orig; global g_mode; global KIWI_SPECIES;
+   readKiwis( );
+   speak( tableCount( g_kiwis ), " people are kiwis. Say @kiwi to kiwify people or @unkiwi to restore them." );
+};
+
+global onKill = function( )
+{
+   global g_kiwis; global g_guid; global g_orig; global g_mode; global KIWI_SPECIES;
+   // Put everyone back the way they were.
+   restoreAll( );
+};
+
+global onCommand = function( args )
+{
+   global g_kiwis; global g_guid; global g_orig; global g_mode; global KIWI_SPECIES;
+   if (args[ 0 ] == "kiwi")
+   {
+      if (args[ 1 ] == "list")
+      {
+         speak( "Kiwis: ", listKiwis( ) );
+      }
+      else if (args[ 1 ] != null)
+      {
+         addKiwi( join( slice( args, {1}, {length( args )} ), " " ) );
+      }
+      else
+      {
+         g_mode = 1;
+         speak( "Look at someone to kiwify them. Press Escape to stop." );
+      }
+      return true;
+   }
+   if (args[ 0 ] == "unkiwi")
+   {
+      if (args[ 1 ] != null)
+      {
+         removeKiwi( join( slice( args, {1}, {length( args )} ), " " ) );
+      }
+      else
+      {
+         g_mode = -1;
+         speak( "Look at someone to restore them. Press Escape to stop." );
+      }
+      return true;
+   }
+};
+
+global onChar = function( ch, repeat )
+{
+   global g_kiwis; global g_guid; global g_orig; global g_mode; global KIWI_SPECIES;
+   if (ch == KEY_ESC && g_mode != 0)
+   {
+      g_mode = 0;
+      speak( "Done." );
+      return true;
+   }
+};
+
+global onInbound = function( line, from, num )
+{
+   global g_kiwis; global g_guid; global g_orig; global g_mode; global KIWI_SPECIES;
+   // Avatar appears: < uid x y frame name colours flags
+   f = netScan( "<%4N%2N%2N%2N%s%K%N", line );
+   if (f)
+   {
+      name = f[ 4 ];
+      g_guid[ f[ 0 ] ] = name;
+      if (f[ 5 ] != null && colorSpecies( f[ 5 ] ) != KIWI_SPECIES) { g_orig[ f[ 0 ] ] = f[ 5 ]; }
+      if (isKiwi( name ))
+      {
+         return strCat( "<", intToBase220( f[ 0 ], 4 ), intToBase220( f[ 1 ], 2 ), intToBase220( f[ 2 ], 2 ),
+                        intToBase220( f[ 3 ], 2 ), intToBase220( length( name ), 1 ), name,
+                        colorSetSpecies( f[ 5 ], KIWI_SPECIES ), f[ 6 ] );
+      }
+      return;
+   }
+   // Colour change: B uid frame colours
+   f = netScan( "B%4N%2N%K", line );
+   if (f)
+   {
+      if (colorSpecies( f[ 2 ] ) != KIWI_SPECIES) { g_orig[ f[ 0 ] ] = f[ 2 ]; }
+      name = g_guid[ f[ 0 ] ];
+      if (name != null && isKiwi( name ))
+      {
+         return strCat( "B", intToBase220( f[ 0 ], 4 ), intToBase220( f[ 1 ], 2 ), colorSetSpecies( f[ 2 ], KIWI_SPECIES ) );
+      }
+      return;
+   }
+   // Looking at someone shows their portrait line, which carries the name.
+   if (g_mode != 0)
+   {
+      f = netScan( "]f%K%3c%*c", line );
+      if (f)
+      {
+         if (g_mode == 1) { addKiwi( f[ 2 ] ); } else { removeKiwi( f[ 2 ] ); }
+      }
+   }
+};
+
+global isKiwi = function( name )
+{
+   global g_kiwis; global g_guid; global g_orig; global g_mode; global KIWI_SPECIES;
+   return g_kiwis[ strLwr( name ) ] == true;
+};
+
+global guidOf = function( name )
+{
+   global g_kiwis; global g_guid; global g_orig; global g_mode; global KIWI_SPECIES;
+   foreach (k and g in g_guid)
+   {
+      if (!strCaseCmp( g, name )) { return k; }
+   }
+   return null;
+};
+
+// Re-sends the avatar's colours so the change shows at once.
+global refresh = function( name, kiwi )
+{
+   global g_kiwis; global g_guid; global g_orig; global g_mode; global KIWI_SPECIES;
+   mi = getMonsterInfo( name );
+   if (mi == null) { return; }
+   colors = mi.color;
+   if (kiwi) { colors = colorSetSpecies( colors, KIWI_SPECIES ); }
+   else if (g_orig[ mi.guid ] != null) { colors = g_orig[ mi.guid ]; }
+   netInLine( "B", intToBase220( mi.guid, 4 ), intToBase220( mi.frame, 2 ), colors );
+};
+
+global addKiwi = function( name )
+{
+   global g_kiwis; global g_guid; global g_orig; global g_mode; global KIWI_SPECIES;
+   if (!isKiwi( name ))
+   {
+      g_kiwis[ strLwr( name ) ] = true;
+      writeKiwis( );
+      speak( name, " is now a kiwi!" );
+   }
+   refresh( name, true );
+};
+
+global removeKiwi = function( name )
+{
+   global g_kiwis; global g_guid; global g_orig; global g_mode; global KIWI_SPECIES;
+   if (isKiwi( name ))
+   {
+      g_kiwis[ strLwr( name ) ] = null;
+      writeKiwis( );
+      speak( name, " is no longer a kiwi." );
+   }
+   refresh( name, false );
+};
+
+global restoreAll = function( )
+{
+   global g_kiwis; global g_guid; global g_orig; global g_mode; global KIWI_SPECIES;
+   ids = getMonsters( );
+   foreach (id in ids)
+   {
+      mi = getMonsterInfo( id );
+      if (mi != null && isKiwi( mi.name ) && g_orig[ mi.guid ] != null)
+      {
+         netInLine( "B", intToBase220( mi.guid, 4 ), intToBase220( mi.frame, 2 ), g_orig[ mi.guid ] );
+      }
+   }
+};
+
+global listKiwis = function( )
+{
+   global g_kiwis; global g_guid; global g_orig; global g_mode; global KIWI_SPECIES;
+   s = "";
+   foreach (k and v in g_kiwis) { if (v) { s = s + k + " "; } }
+   if (s == "") { return "nobody"; }
+   return s;
+};
+
+global writeKiwis = function( )
+{
+   global g_kiwis; global g_guid; global g_orig; global g_mode; global KIWI_SPECIES;
+   dbOpen( );
+   s = "";
+   foreach (k and v in g_kiwis) { if (v) { s = s + k + "|"; } }
+   dbWrite( "kiwis", s );
+   dbClose( );
+};
+
+global readKiwis = function( )
+{
+   global g_kiwis; global g_guid; global g_orig; global g_mode; global KIWI_SPECIES;
+   dbOpen( );
+   s = dbRead( "kiwis" );
+   dbClose( );
+   if (s == null) { return; }
+   names = split( s, "|" );
+   foreach (n in names) { if (length( n )) { g_kiwis[ n ] = true; } }
+};

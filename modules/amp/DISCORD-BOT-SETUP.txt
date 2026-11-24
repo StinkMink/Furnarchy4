@@ -1,0 +1,89 @@
+AMP - SETTING UP THE DISCORD BOT (optional)
+===========================================
+
+You only need this for "Ask Discord through a bot" in Amp's Discord section. It reads your real Discord
+status, including the extra lines (%details and %state) some games provide.
+
+If you don't need that, choose "Detect it from the programs running on this PC (no bot)" instead: it needs
+no setup, works with Discord closed or your status set to Invisible, and only offers %game.
+
+Why a bot? Discord does not let a program read your own status directly. A bot that shares a server with
+you is allowed to see the activity of its members, so Amp connects a bot of yours, watches your presence,
+and puts the game you are playing in your description. The bot never posts or reads anything.
+
+The Discord pages change from time to time; if a button is named a little differently, look for the closest one.
+
+
+1. CREATE THE APPLICATION
+   Go to https://discord.com/developers/applications and sign in with your Discord account.
+   Click "New Application", type any name (for example "Amp Game Watcher"), accept the terms and click
+   Create. Nobody sees the name except you.
+
+2. ADD A BOT AND COPY ITS TOKEN
+   In the left menu open "Bot". Click "Reset Token" (confirm if asked), then "Copy". Keep it somewhere
+   safe for a moment: Discord shows it only once.
+   The token is the bot's password. Do not share it. If it ever leaks, press Reset Token again and paste
+   the new one into Amp.
+
+3. TURN ON PRESENCE INTENT
+   Still on the Bot page, scroll to "Privileged Gateway Intents", switch on "Presence Intent" and click
+   Save Changes. Without it Discord closes the connection, and Amp's status line says the intent was
+   refused. Server Members Intent and Message Content Intent can stay off.
+
+4. MAKE THE BOT PRIVATE (OPTIONAL)
+   On the Bot page switch off "Public Bot" so nobody else can add your bot to their servers. Leave
+   "Requires OAuth2 Code Grant" off.
+
+5. ADD THE BOT TO A SERVER YOU ARE IN
+   Open OAuth2 > URL Generator. Under Scopes tick only "bot". A permissions list appears: leave every box
+   unticked. Copy the generated URL at the bottom, open it in your browser, pick a server and click
+   Authorize. You need the "Manage Server" permission on that server.
+   If you don't have it anywhere, make a tiny private server of your own (the + button in Discord's server
+   list, then "Create My Own") and add the bot there. The bot only sees your activity in servers that you
+   are also a member of.
+
+6. COPY YOUR USER ID
+   In Discord open User Settings > Advanced and turn on Developer Mode. Then right-click your own name
+   (in the member list or on a message) and choose "Copy User ID". It is a long number such as
+   123456789012345678. It is not your username.
+
+7. ALLOW ACTIVITY SHARING
+   In User Settings > Activity Privacy make sure "Share your detected activities with others" is on, and
+   that your status is not Invisible. Invisible shows you as offline with no activity to everyone,
+   bots included. Online, Idle and Do Not Disturb all work.
+
+8. ENTER IT IN AMP
+   Right-click Amp's icon to open its window. In the Discord section tick "Show the game I'm playing",
+   choose "Ask Discord through a bot", paste the token and your user ID, and press Save Discord.
+   Within a few seconds the status line should say "Connected to Discord" and then "Watching your
+   presence on Discord". Start a game and the "Playing:" line and your description tag follow.
+   The description wording defaults to [Playing %game]; %details and %state are also available.
+
+
+IF IT DOESN'T WORK
+   - "Discord rejected the bot token": reset the token on the Bot page and paste the new one.
+   - "...turn on Presence Intent": step 3.
+   - "The bot is not in any server": step 5.
+   - "The bot can't see you online in any of its servers": make sure you are a member of a server the bot
+     is in, that your status is not Invisible (step 7), and that Discord itself shows the game under your name.
+   - Nothing shown while no game runs is normal: with the box ticked and no game, the tag stays empty.
+
+ABOUT THE TOKEN
+   Amp saves the token encrypted for your Windows account (Windows DPAPI) in data\amp\settings.ini and
+   never writes it to the log. When you reopen the window the token box shows ******** for a saved token;
+   leave it alone to keep it, or type a new token to replace it.
+
+
+---------------------------------------------------------------------
+Whisper relay (two-way whispers between Furcadia and Discord)
+---------------------------------------------------------------------
+Uses the same bot. In the Developer Portal > Bot page, switch ON "Message Content Intent" (and "Presence Intent" only if you also use
+bot-based game detection). Add the bot to a server you are in. In Amp > Presence + whispers... tick the whisper option.
+ - Channel ID blank: the bot sends you direct messages (you must share a server with it and allow DMs from server members).
+ - Channel ID filled in: whispers are posted in that channel. Turn on Developer Mode in Discord (Settings > Advanced), right-click
+   the channel and choose Copy Channel ID. The bot needs View Channel and Send Messages (and Add Reactions for the check mark).
+Answering from Discord: reply to a whisper; or "Name: message"; or "/w Name: message"; or plain text to answer the last person.
+Only your own Discord account (the user ID you entered) can send whispers this way.
+
+Rich Presence (shows on your Discord profile) needs no bot: create an application called Furcadia at discord.com/developers,
+copy its Application ID into Amp > Presence + whispers... and turn the option on.

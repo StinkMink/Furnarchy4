@@ -1,0 +1,20 @@
+Furnarchy module: Outfits
+Version: 1.1.1
+
+How to read this file: the Version line above is this module's own number. It goes up by 1 in the last place for a fix,
+in the middle place for a new feature, and in the first place for a big rewrite. Every release adds a block under
+"Changes" (newest first), and the latest ones are shown next to the module.
+
+Changes
+-------
+1.1.1
+- Long description limit is now 290 words (the server keeps about 318), so description tags still fit.
+- Long dashes, curly quotes and similar characters in the long description file become plain ones instead of showing as @.
+
+1.1.0
+- Long descriptions: a per-character text file (up to 290 words) replaces the short description the client sends at login.
+  New commands @desc-edit, @desc-reload, @desc-auto and @desc-delete.
+- Wearing an outfit now keeps description tags (Amp, away notices, scripts) on the new description.
+
+1.0.0
+- First numbered release (shipped with Furnarchy 4 build 1.1.1).

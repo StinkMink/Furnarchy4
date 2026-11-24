@@ -1,0 +1,3 @@
+name: Stutter
+about: Now and then a word starts with its first letter twice (h-hello).
+stutter: 30

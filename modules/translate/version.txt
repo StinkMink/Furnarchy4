@@ -1,0 +1,18 @@
+Furnarchy module: Translator
+Version: 1.0.2
+
+How to read this file: the Version line above is this module's own number. It goes up by 1 in the last place for a fix,
+in the middle place for a new feature, and in the first place for a big rewrite. Every release adds a block under
+"Changes" (newest first), and the latest ones are shown next to the module.
+
+Changes
+-------
+1.0.2
+- The Google API key is sent in the X-Goog-Api-Key header instead of the web address.
+- API keys are stored with an application-specific DPAPI key; a key saved by an older build is converted automatically.
+
+1.0.1
+- Whispers are no longer translated by default on new installs; ticking "Include whispers" asks you to confirm. Existing settings are kept and show a one-time notice.
+
+1.0.0
+- First numbered release (shipped with Furnarchy 4 build 1.1.1).

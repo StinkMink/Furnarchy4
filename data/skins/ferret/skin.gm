@@ -1,0 +1,373 @@
+// The Fat skin.
+//
+// The module tray shows 6 modules per row by default. More rows are added underneath only when there are more
+// modules than that. Change the number with perRow="N" on the modlist frame in skin.xml. Press a module and drag it onto another slot to change the order (it is remembered).
+
+global MODS_PER_ROW = 6;
+global ROW_H        = 50;
+global LEFT_W       = 20;
+global SLOT_W       = 59;
+
+global g_num_modules = 0;
+global g_modframes   = { };
+global g_cols        = 0;
+global g_rows        = 0;
+
+// Dragging a module to a new position.
+global g_dragging  = 0;
+global g_drag_from = 0;
+global g_drag_x    = 0;
+global g_drag_y    = 0;
+global g_start_x   = 0;
+global g_start_y   = 0;
+
+global onLoad = function( )
+{
+   global g_num_modules;
+   global g_cols;
+   global g_rows;
+   
+   global MODS_PER_ROW;
+   
+   g_num_modules = modCount( );
+   
+   // perRow="N" on the modlist frame in skin.xml sets how many modules are shown before a new row starts.
+   pr = elemFind( "modlist" ).perRow;
+   if (pr) {
+      pr = toInt( pr );
+      if (pr >= 1) {
+         MODS_PER_ROW = pr;
+      }
+   }
+   
+   g_cols = g_num_modules;
+   if (g_cols > MODS_PER_ROW) {
+      g_cols = MODS_PER_ROW;
+   }
+   g_rows = (g_num_modules + MODS_PER_ROW - 1) / MODS_PER_ROW;
+   if (g_rows < 1) {
+      g_rows = 1;
+   }
+   
+   // One frame per module, left to right, then on to the next row.
+   for (i = 0; i < g_num_modules; i+=1)
+   {
+      row = i / MODS_PER_ROW;
+      col = i - (row * MODS_PER_ROW);
+      
+      // Construct returns a table of the top-level elements created.
+      // The first (and only) element returned should be the frame.
+      e = construct( "tmpl_mod" )[ 0 ];
+      g_modframes[ i ] = e;
+      e.x = LEFT_W + (col * SLOT_W);
+      e.y = row * ROW_H;
+   }
+   
+   // Blank slots finish the last row so the tray stays rectangular.
+   last_row_count = g_num_modules - ((g_rows - 1) * MODS_PER_ROW);
+   for (col = last_row_count; col < g_cols; col+=1)
+   {
+      b = construct( "tmpl_blank" )[ 0 ];
+      b.x = LEFT_W + (col * SLOT_W);
+      b.y = (g_rows - 1) * ROW_H;
+   }
+   
+   // Right end of the first row, and both ends of the other rows.
+   right_x = LEFT_W + (g_cols * SLOT_W);
+   elemFind( "bar_r" ).x = right_x;
+   for (r = 1; r < g_rows; r+=1)
+   {
+      cl = construct( "tmpl_cap_l" )[ 0 ];
+      cl.x = 0;
+      cl.y = r * ROW_H;
+      cr = construct( "tmpl_cap_r" )[ 0 ];
+      cr.x = right_x;
+      cr.y = r * ROW_H;
+   }
+   
+   /* Fill up the module frames with modules. */
+   populateModList( );
+   
+   /* Reposition the icon according to the coords in the DB file. */
+   e = elemFind( "icon" );
+   dbOpen( );
+   if (dbRead( "iconX" ) != "") {
+      e.x = toInt( dbRead( "iconX" ) );
+   }      
+   if (dbRead( "iconY" ) != "") {
+      e.y = toInt( dbRead( "iconY" ) );
+   }
+   dbClose( );   
+};
+
+global onIconClick = function( pt )
+{
+   positionModList( );
+   
+   // Toggle the visibility of the list.
+   e = elemFind( "modlist" );
+   if (e.visible == "no")
+   {
+      e.visible = "yes";
+      this.scrollY = "0";
+      this.tip = "Hide modules";
+   }
+   else
+   {
+      e.visible = "no";
+      this.scrollY = "36";
+      this.tip = "Show modules";
+   }
+};
+
+global onModOver = function( pt )
+{
+   // Show the glow when the mouse is over a module entry.
+   e_glow = elemFind( "glow", this );
+   e_glow.visible = "yes";
+};
+
+global onModOut = function( pt )
+{
+   // Hide the glow when the mouse leaves a module entry.
+   e_glow = elemFind( "glow", this );
+   e_glow.visible = "no";
+};
+
+global onModClick = function( pt )
+{
+   // Toggle the enable state of the module.
+   if (toInt( this.modState ) & 0x1) {
+      modEnable( toInt( this.modIndex ), false );
+   }
+   else {
+      modEnable( toInt( this.modIndex ), true );
+   }
+};
+
+global onModRClick = function( pt )
+{
+   // Touch the module.
+   modTouch( toInt( this.modIndex ) );
+};
+
+global onModState = function( mod, state )
+{
+   // This goes to every module frame in the skin, so got to make
+   // sure we're the right one.
+   if (toInt( this.modIndex ) == mod)
+   {
+      // Just store the new state.
+      this.modState = state;            
+   }
+   
+   refreshElements( );
+};
+
+
+
+
+
+
+
+global onIconDown = function( pt, repeat )
+{
+   // If the shift key is down, begin dragging.
+   if (shiftState( ))
+   {
+      // To make dragging work, we install mousemove and mouseup event
+      // listeners in the root element (whose domain is the entire window).
+      e_root = elemRoot( );
+      e_root.onMouseMove = "onDrag";
+      e_root.onMouseUp   = "onDragEnd";
+      
+      // Stop us from getting mousedown events on the icon.
+      this.onMouseDown = "";
+   }
+};
+
+global onDrag = function( from, to )
+{
+   // Drag the icon.
+   e_icon = elemFind( "icon" );
+   // This assumes the icon is at the root level.
+   e_icon.x = toInt( e_icon.x ) + (to.x - from.x);
+   e_icon.y = toInt( e_icon.y ) + (to.y - from.y);   
+};
+
+global onDragEnd = function( pt )
+{
+   // Remove event listeners.
+   this.onMouseMove = "";
+   this.onMouseUp   = "";
+   
+   // Restore the icon's event listener.
+   e_icon = elemFind( "icon" );
+   e_icon.onMouseDown = "onIconDown";
+   
+   // Reposition the modlist if it's visible.
+   if (elemFind( "modlist" ).visible != "no") {
+      positionModList( );
+   }
+   
+   // Save the position of the icon to the DB file.
+   r = elemRect( e_icon );
+   dbOpen( );
+   dbWrite( "iconX", toString( r.x ) );
+   dbWrite( "iconY", toString( r.y ) );
+   dbClose( );
+
+   // Don't let this onMouseUp bubble down, or else the
+   // icon will think it was clicked.
+   return true;
+};
+
+global positionModList = function( )
+{
+   // Reposition the modules list nicely.
+   e_modlist = elemFind( "modlist" );
+   rect_icon = elemRect( elemFind( "icon" ) );
+   rect_modlist = elemRect( e_modlist );
+   
+   e_modlist.y = rect_icon.y - 7;
+   
+   if (rect_icon.x + rect_icon.w / 2 < 320)
+   {
+      // Icon is on the left side of the screen,
+      // so put the module list on its right.
+      e_modlist.x = rect_icon.x + rect_icon.w + 10;
+   }
+   else
+   {
+      // Icon is on the right side of the screen,
+      // so put the module list on its left.
+      e_modlist.x = (rect_icon.x - 10) - rect_modlist.w;
+   }
+};
+
+global populateModList = function( )
+{   
+   mod_index = 0;
+   foreach (e_modframe in g_modframes)
+   {
+      info = modInfo( mod_index );
+      e_modframe.tip = info.name;
+      // Store the module index and state in some made up attribute.
+      e_modframe.modIndex = mod_index;
+      mod_index += 1;
+      e_modframe.modState = info.state;
+      
+      e = elemFind( "thumb", e_modframe );
+      e.src = info.root + "\\" + info.thumb;
+   }
+   
+   refreshElements( );
+};
+
+global refreshElements = function( )
+{
+   // Set each slot image according to the module's state.
+   foreach (e_modframe in g_modframes)
+   {
+      state = toInt( e_modframe.modState );
+      e_slot = elemFind( "slot", e_modframe );
+      if (state & 0x1) {
+         e_slot.scrollY = "0";
+      }
+      else {
+         e_slot.scrollY = "50";
+      }
+   }
+};
+
+// ---- Moving a module: press it, drag onto another slot, let go. ----------------
+
+// Which module slot is under a point (in tray coordinates)?
+global slotFromPos = function( x, y )
+{
+   col = (x - LEFT_W) / SLOT_W;
+   if (x < LEFT_W) {
+      col = 0;
+   }
+   if (col >= g_cols) {
+      col = g_cols - 1;
+   }
+   row = y / ROW_H;
+   if (y < 0) {
+      row = 0;
+   }
+   if (row >= g_rows) {
+      row = g_rows - 1;
+   }
+   idx = (row * MODS_PER_ROW) + col;
+   if (idx >= g_num_modules) {
+      idx = g_num_modules - 1;
+   }
+   if (idx < 0) {
+      idx = 0;
+   }
+   return idx;
+};
+
+global onModDown = function( pt, repeat )
+{
+   global g_dragging;
+   global g_drag_from;
+   global g_drag_x;
+   global g_drag_y;
+   global g_start_x;
+   global g_start_y;
+   
+   g_dragging  = 0;
+   g_drag_from = toInt( this.modIndex );
+   r = elemRect( this );
+   g_drag_x  = r.x + pt.x;
+   g_drag_y  = r.y + pt.y;
+   g_start_x = g_drag_x;
+   g_start_y = g_drag_y;
+   
+   // Watch the mouse through the root element, like the icon drag does.
+   e_root = elemRoot( );
+   e_root.onMouseMove = "onModDragMove";
+   e_root.onMouseUp   = "onModDragEnd";
+};
+
+global onModDragMove = function( from, to )
+{
+   global g_dragging;
+   global g_drag_x;
+   global g_drag_y;
+   
+   g_drag_x = g_drag_x + (to.x - from.x);
+   g_drag_y = g_drag_y + (to.y - from.y);
+   
+   // A few pixels of movement turn a click into a drag.
+   dx = g_drag_x - g_start_x;
+   dy = g_drag_y - g_start_y;
+   if ((dx * dx) + (dy * dy) > 49) {
+      g_dragging = 1;
+   }
+};
+
+global onModDragEnd = function( pt )
+{
+   global g_dragging;
+   
+   e_root = elemRoot( );
+   e_root.onMouseMove = "";
+   e_root.onMouseUp   = "";
+   
+   if (g_dragging == 1)
+   {
+      g_dragging = 0;
+      target = slotFromPos( g_drag_x, g_drag_y );
+      if (target != g_drag_from)
+      {
+         modMove( g_drag_from, target );
+         populateModList( );
+      }
+      // Don't let this mouse-up count as a click on the module.
+      return true;
+   }
+   return false;
+};

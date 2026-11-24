@@ -1,0 +1,113 @@
+# GitLab CI/CD for Furnarchy 4.
+#   every push / merge request : native unit tests, then the same tests under AddressSanitizer + UBSan
+#   "Run pipeline" on a branch : also the Windows build (manual job, to save CI minutes)
+#   pushing a tag like 1.2.1   : tests, Windows build + package, and a GitLab Release with the zip and its SHA-256
+# See docs/CI.md.
+stages: [test, build, release]
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+variables:
+  GIT_DEPTH: "1"
+  LLVM_MINGW_IMAGE: "mstorsjo/llvm-mingw:20240619"   # LLVM 18.1.8, the version the releases are built with
+
+native-tests:
+  stage: test
+  image: gcc:13
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends cmake ninja-build >/dev/null
+  script:
+    - cmake -S . -B build-test -G Ninja -DCMAKE_BUILD_TYPE=Release -DFURN_BUILD_WIN32=OFF
+    - cmake --build build-test --target furn_tests
+    - ./build-test/bin/furn_tests
+
+sanitizers:
+  stage: test
+  image: gcc:13
+  allow_failure: true          # becomes a hard requirement once it has been green for a while
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends cmake ninja-build >/dev/null
+  script:
+    - cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DFURN_BUILD_WIN32=OFF -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined"
+    - cmake --build build-asan --target furn_tests
+    - ASAN_OPTIONS=detect_leaks=0 ./build-asan/bin/furn_tests
+
+# The Windows programs and the release zip (no Curses, no DreamSeek: the public repository does not contain them).
+windows-package:
+  stage: build
+  image: $LLVM_MINGW_IMAGE
+  needs: ["native-tests"]
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
+    - if: $CI_COMMIT_TAG
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+      allow_failure: true
+    - if: $CI_COMMIT_BRANCH
+      when: manual
+      allow_failure: true
+  cache:
+    key: wolfdeps-sdl-2.30-mixer-2.8
+    paths: [.wdeps/]
+  variables:
+    PACKAGE_MODE: nocurses
+    FURN_TOOLCHAIN: "$CI_PROJECT_DIR/tools/ci/llvm-mingw-i686.cmake"
+    FURN_TOOLCHAIN64: "$CI_PROJECT_DIR/tools/ci/llvm-mingw-x86_64.cmake"
+    FURETRO_HELPER_LIBS: ""          # llvm-mingw links the C++ runtime itself
+    FURN_WOLF_DEPS: "$CI_PROJECT_DIR/.wdeps"
+    W32NC: "$CI_PROJECT_DIR/_b/w32nc"
+    H64: "$CI_PROJECT_DIR/_b/h64"
+    PKG: "$CI_PROJECT_DIR/_b/pkg"
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends cmake ninja-build zip unzip python3 python3-markdown git ca-certificates >/dev/null
+  script:
+    - |
+      if [ -n "$CI_COMMIT_TAG" ]; then export BUILD="$CI_COMMIT_TAG"; else export BUILD="$(tr -d '[:space:]' < tools/build-number)-ci${CI_PIPELINE_IID}"; fi
+      echo "building $BUILD"
+    - mkdir -p _b dist
+    - sh tools/build_wolfdeps.sh "$FURN_WOLF_DEPS"
+    - bash tools/package.sh "$CI_PROJECT_DIR/dist"
+    # checks on what was built (the same ones that are run by hand on every release)
+    - cd dist
+    - sha256sum -c "Furnarchy4-win32-nocurses-${BUILD}.zip.sha256"
+    - test "$(unzip -l "Furnarchy4-win32-nocurses-${BUILD}.zip" | grep -ci 'dreamseek\|curses.exe')" = 0
+    - test "$(unzip -p "Furnarchy4-win32-nocurses-${BUILD}.zip" '*README*' | grep -ci 'lab setting\|alpha')" = 0
+    - test "$(grep -a -c 30185 "Furnarchy4-win32-nocurses-${BUILD}.zip" || true)" = 0
+    - unzip -p "Furnarchy4-win32-nocurses-${BUILD}.zip" '*/modules/amp/module.sha256' | head -2
+  artifacts:
+    name: "furnarchy4-$CI_COMMIT_REF_SLUG"
+    paths:
+      - dist/Furnarchy4-win32-nocurses-*.zip
+      - dist/Furnarchy4-win32-nocurses-*.zip.sha256
+      - dist/SHA256SUMS-*.txt
+    expire_in: 1 year
+
+release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  needs: ["windows-package"]
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
+  script:
+    - echo "Creating the release for $CI_COMMIT_TAG"
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: "Furnarchy 4 $CI_COMMIT_TAG"
+    description: |
+      Windows package without Curses and DreamSeek, built by GitLab CI from this tag.
+      Compare the download with the SHA-256 on the second link (`sha256sum -c` or PowerShell `Get-FileHash -Algorithm SHA256`). The release is not code-signed.
+    assets:
+      links:
+        - name: "Furnarchy4-win32-nocurses-${CI_COMMIT_TAG}.zip"
+          url: "${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/dist/Furnarchy4-win32-nocurses-${CI_COMMIT_TAG}.zip?job=windows-package"
+          link_type: package
+        - name: "SHA-256 checksum"
+          url: "${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/dist/Furnarchy4-win32-nocurses-${CI_COMMIT_TAG}.zip.sha256?job=windows-package"
+          link_type: other

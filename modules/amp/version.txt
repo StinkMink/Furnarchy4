@@ -1,0 +1,32 @@
+Furnarchy module: Amp
+Version: 1.0.6
+
+How to read this file: the Version line above is this module's own number. It goes up by 1 in the last place for a fix,
+in the middle place for a new feature, and in the first place for a big rewrite. Every release adds a block under
+"Changes" (newest first), and the latest ones are shown next to the module.
+
+Changes
+-------
+1.0.6
+- Amp checks that its Windows media helper script is unchanged before starting it.
+
+1.0.5
+- Amp now writes amp_debug.log (in its data folder) saying whether the Spotify (Connect API) listener started, who connected, the first messages received and what happened to the album art download. Nothing else changed.
+
+1.0.4
+- Amp is back to how it worked before the 1.0.1 hardening (Spotify album art, media controls, Discord): the changes of 1.0.1 to 1.0.3 are undone. A Discord token saved by those versions is still read.
+
+1.0.3
+- Switching Amp off and on again no longer blanks the album art: the cover of the current song is kept until the Spotify extension reconnects.
+
+1.0.2
+- Spotify album art is downloaded with WinHTTP (the same code Translator uses) instead of urlmon, and covers on *.spotifycdn.com are accepted as well as *.scdn.co.
+- When album art cannot be fetched or read, the status line now says why.
+- The Discord bot token is stored with an application-specific DPAPI key; a token saved by an older build is converted automatically.
+
+1.0.1
+- Spotify (Connect API) connections from web pages on other sites are refused, connection attempts are rate limited, and an optional secret can be added to the address (spice_secret= in settings.ini).
+- Windows components (gdiplus, urlmon, PowerShell) are loaded from the Windows folder only.
+
+1.0.0
+- First numbered release (shipped with Furnarchy 4 build 1.1.1).

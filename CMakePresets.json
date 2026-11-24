@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "dev",
+      "displayName": "Portable core + tests (any OS)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/dev",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "FURN_BUILD_WIN32": "OFF" }
+    },
+    {
+      "name": "msvc-x86",
+      "displayName": "Windows 32-bit (Visual Studio 2022)",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "Win32",
+      "binaryDir": "${sourceDir}/build/msvc-x86",
+      "cacheVariables": { "FURN_BUILD_WIN32": "ON" }
+    },
+    {
+      "name": "clang-x86",
+      "displayName": "Windows 32-bit (clang-cl + Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/clang-x86",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang-cl",
+        "CMAKE_CXX_FLAGS": "-m32",
+        "CMAKE_BUILD_TYPE": "Release",
+        "FURN_BUILD_WIN32": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "dev", "configurePreset": "dev" },
+    { "name": "msvc-x86-release", "configurePreset": "msvc-x86", "configuration": "Release" }
+  ],
+  "testPresets": [
+    { "name": "dev", "configurePreset": "dev", "output": { "outputOnFailure": true } }
+  ]
+}

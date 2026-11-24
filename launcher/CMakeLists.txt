@@ -1,0 +1,22 @@
+add_executable(furnarchy4 WIN32 main.cpp furnarchy.rc)
+target_link_libraries(furnarchy4 PRIVATE furn_win_common shell32)
+if(NOT MSVC)
+  target_link_options(furnarchy4 PRIVATE -municode)  # MinGW: use wWinMain
+endif()
+furn_enable_warnings(furnarchy4)
+
+if(FURN_ENABLE_CURSES)
+  add_executable(curses WIN32 curses_main.cpp)
+  target_link_libraries(curses PRIVATE furn_curses_ui furn_win_common shell32)
+  if(NOT MSVC)
+    target_link_options(curses PRIVATE -municode -static)
+  endif()
+  furn_enable_warnings(curses)
+endif()
+
+add_executable(furnarchy4-embed WIN32 embed_main.cpp furnarchy.rc)
+target_link_libraries(furnarchy4-embed PRIVATE furn_win_common shell32 advapi32)
+if(NOT MSVC)
+  target_link_options(furnarchy4-embed PRIVATE -municode -static)
+endif()
+furn_enable_warnings(furnarchy4-embed)

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+  Furnarchy 4 skin template. Copy this whole folder (_template) to  skin\MYSKIN  and set  skin=MYSKIN  in
+  skin\skin.ini. See docs\SKINS.md for everything in here explained.
+
+  This template is a complete, working skin: a small icon that opens a row of modules.
+  Click a module to turn it on or off, right-click it to open its window.
+-->
+<skin onLoad="onLoad">
+
+   <!-- The row of modules. Hidden until the icon is clicked. -->
+   <frame id="modlist" x="300" y="16" visible="no">
+
+      <!-- The left and right ends of the row (x of the right end is set by the script). -->
+      <frame id="bar_l" x="0" width="20">
+         <image src="bar_l.tga"/>
+      </frame>
+      <frame id="bar_r" x="30" width="22">
+         <image src="bar_r.tga"/>
+      </frame>
+
+      <!-- One of these is built for every module (the script calls construct on it). -->
+      <template id="tmpl_mod">
+         <frame x="20" width="59" height="50"
+          onMouseOver="onModOver" onMouseOut="onModOut"
+          onMouseClick="onModClick" onMouseRClick="onModRClick"
+          onModState="onModState">
+            <!-- The slot art. bar_m.tga is two pictures stacked: scrollY="0" = module on, "50" = off. -->
+            <image id="slot" x="0" y="0" height="50" scrollY="50" src="bar_m.tga"/>
+            <!-- Shown while the mouse is over the module. -->
+            <image id="glow" x="9" y="2" src="glow.tga" visible="no"/>
+            <!-- The module's picture (the script fills in src). -->
+            <image id="thumb" x="15" y="8" width="32" height="32"/>
+         </frame>
+      </template>
+
+   </frame>
+
+   <!-- The icon that shows and hides the list. icon.tga holds two pictures stacked: 36 px each. -->
+   <button id="icon" x="590" y="20" height="36" scrollY="36"
+    tip="Show modules" src="icon.tga"
+    onMouseClick="onIconClick"/>
+
+</skin>

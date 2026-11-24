@@ -1,0 +1,7 @@
+name: Uwu
+about: r and l become w.
+swap: [rl] = w
+swap: [RL] = W
+swap: n([aeiou]) = ny$1
+swap: N([aeiou]) = Ny$1
+swap: ove = uv

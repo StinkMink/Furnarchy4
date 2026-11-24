@@ -1,0 +1,19 @@
+# Example trivia file for Parlor.  Copy this file, edit it, and choose it in the Parlor window.
+#
+# Each question is a Q: line followed by one or more A: lines and, if you like, an H: line.
+#
+#   Q: ...   the question text (no < or > characters)
+#   A: ...   an accepted answer. Put "/" between several: A: sea / the sea / ocean
+#   H: ...   optional hint, shown halfway through the time limit
+#   #        comment - ignored, like blank lines
+#
+# Answers are compared ignoring capitals, punctuation and the words a / an / the.
+# An answer of four or more letters also counts when it is a whole word inside a longer reply
+# ("I think it's Paris" matches A: paris); short answers must be nearly the whole reply.
+
+Q: What is the capital of Spain?
+A: madrid
+H: It starts with an M.
+
+Q: How many sides does a stop sign have?
+A: eight / 8

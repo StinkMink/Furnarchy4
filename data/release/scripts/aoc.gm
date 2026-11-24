@@ -1,0 +1,73 @@
+/************************************************************************/
+/* aoc.gm - Attack of the Clones                                        */
+/* Makes everybody you see look exactly like you.                       */
+/*   @scrun aoc            uses your own colour code                    */
+/*   @scrun aoc <code>     uses the colour code you give (put it in     */
+/*                         quotes; 14 characters starting with t, or    */
+/*                         16 starting with w)                          */
+/* Kill the script to see people as they are again (they update the     */
+/* next time the server sends their look).                              */
+/************************************************************************/
+global g_code = "";
+global g_orig = {};
+
+global onRun = function( args )
+{
+   global g_code;
+   if (args[ 1 ] != null)
+   {
+      g_code = args[ 1 ];
+   }
+   else
+   {
+      g_code = getColors( );
+   }
+   c = g_code[ 0 ];
+   if (!((c == 't' && length( g_code ) >= 14) || (c == 'w' && length( g_code ) >= 16)))
+   {
+      speak( "AOC: that isn't a colour code. Use your own (no argument) or a 14 (t) / 16 (w) character code." );
+      exit( 1 );
+      return;
+   }
+   // change everyone who is already on screen right away, remembering how they looked
+   global g_orig;
+   g_orig = {};
+   guids = getMonsters( );
+   for (i = 0; i < length( guids ); i += 1)
+   {
+      info = getMonsterInfo( guids[ i ] );
+      if (info != null && info.color != "")
+      {
+         g_orig[ info.guid ] = { frame = info.frame, color = info.color };
+         netInLine( strCat( "B", intToBase220( info.guid, 4 ), intToBase220( info.frame, 2 ), g_code ) );
+      }
+   }
+   speak( "AOC: everyone looks like ", getName( ), " now." );
+};
+
+global onKill = function( )
+{
+   global g_orig;
+   foreach (k and v in g_orig)
+   {
+      netInLine( strCat( "B", intToBase220( k, 4 ), intToBase220( v.frame, 2 ), v.color ) );
+   }
+};
+
+global onInbound = function( line, from, num )
+{
+   global g_code;
+   // Avatar appears: < uid x y frame name colours flags
+   f = netScan( "<%4N%2N%2N%2N%s%K%N", line );
+   if (f)
+   {
+      return strCat( "<", intToBase220( f[ 0 ], 4 ), intToBase220( f[ 1 ], 2 ), intToBase220( f[ 2 ], 2 ),
+                     intToBase220( f[ 3 ], 2 ), intToBase220( length( f[ 4 ] ), 1 ), f[ 4 ], g_code, f[ 6 ] );
+   }
+   // Colour change: B uid frame colours
+   f = netScan( "B%4N%2N%K", line );
+   if (f)
+   {
+      return strCat( "B", intToBase220( f[ 0 ], 4 ), intToBase220( f[ 1 ], 2 ), g_code );
+   }
+};

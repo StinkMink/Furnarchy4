@@ -1,0 +1,52 @@
+Furnarchy 4 (the proxy and everything outside modules\)
+Version: @BUILD@
+
+The version is the Furnarchy 4 build number: MAJOR.MINOR.FIX. The middle number changes when a new module or a major feature is
+added, the last one for fixes. Each module has its own version.txt in its folder, starting at 1.0.0.
+
+Changes
+-------
+@BUILD@
+- Adds the GitLab CI/CD setup (tests, sanitizer run, Windows package and release on a version tag; docs/CI.md in the source). The package script can now run on other machines (settings through environment variables). A test passed a wrong length to a function (found by the sanitizer run); fixed in the test.
+- See each module's version.txt for module changes.
+
+1.2.0
+- Last round of the security work. Furnarchy only calls the client's system-message function if it is really code inside the client. New SECURITY.txt (how to check a download, what modules can do, what is stored where). 
+
+1.1.15
+- Security hardening (batch 3): code pages are no longer writable and executable at the same time (client stubs and the injector); the engine DLL copies Furetro makes for DOOM and Wolfenstein get random names, are created exclusively and stay locked until loaded; Amp checks its helper script before starting it; a damaged program file can no longer make the loader installer read past the end of the file; a module that queues lines endlessly can no longer freeze the proxy (the rest is handled a moment later, nothing is dropped); new robustness tests for the file and network parsers; optional `@secure-data on|off` locks the data folder to your Windows account.
+
+1.1.14
+- Furetro box art: when thumbnails.libretro.com has no picture for a game, the libretro-thumbnails repository on GitHub is tried too.
+
+1.1.13
+- Furetro box art: every step is logged to furetro_debug.log, and old "not on the server" notes from earlier builds are ignored.
+
+1.1.12
+- Furetro box art thumbnails download again: the stricter download settings added in 1.1.7 are removed (https only is kept), an old "not on the server" note expires after a week, and failed downloads are written to furetro_debug.log.
+
+1.1.11
+- Amp writes amp_debug.log (in its data folder) to show whether the Spotify (Connect API) listener starts, what connects and what happens to the album art. No other changes.
+
+1.1.10
+- Amp is reverted to its behaviour before the security hardening (album art did not work with it). Everything else keeps the fixes of 1.1.7 to 1.1.9.
+
+1.1.9
+- Amp kept the album art when switched off and on again (undone in 1.1.10).
+
+1.1.8
+- Fixes: Spotify album art is fetched with WinHTTP and says why when it fails; going away in Auto-Responder is announced in chat (the old silent "echo" defaults are gone) and the away timer is in seconds (@idle auto 30s / 5m); minimize_to_tray is on by default in launch.ini.
+- Security: scripts and modules no longer see your login password (a masked line is shown to them, the real one is restored as the line leaves); each module is checked against checksums shipped with the release (warn only; strict_modules=1 in launch.ini refuses unknown or changed modules, @modtrust approves your own); web addresses in furnarchy.log hide more secret-looking values and @httplog secrets/headers/bodies on needs "confirm"; Google and Discord keys are stored with extra DPAPI protection (older saved keys are converted automatically); memloc client files are sanity-checked; the embed tool writes Furcadia.exe atomically and refreshes a stale backup; Chat Logger whispers are off by default for new installs.
+
+1.1.7
+- Security hardening: the launcher no longer overflows with a very long install path; Windows libraries and programs are loaded from the Windows folder only; the Spotify (Connect API) listener refuses other websites and limits connection attempts; Translator whispers are off by default for new installs.
+- Each release now comes with a SHA-256 checksum file, a third-party notices file (THIRD-PARTY-NOTICES.txt) and the licence texts (licenses\\).
+
+1.1.6
+- Ctrl+V, Ctrl+C, Ctrl+X, Ctrl+Z and Ctrl+A work in module text boxes.
+- Outfits: the long description is limited to 290 words, and long dashes and curly quotes no longer turn into @.
+
+Earlier 1.1 builds
+- Long description support (Outfits @desc-* commands) and a way for modules to set the description with tags kept.
+- README-PROXY is now an HTML page; readme wording cleanups.
+- Furetro window priority reworked: typing in Furcadia is never blocked, and Furcadia can be raised over the game window. The Furnarchy icon no longer covers the game window.

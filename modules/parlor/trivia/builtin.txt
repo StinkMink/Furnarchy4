@@ -1,0 +1,157 @@
+# Parlor - built-in trivia questions
+# This file doubles as an example. Copy it, change it, and pick your copy in the Parlor window.
+#
+# FORMAT
+#   Q: the question                       (starts a new question)
+#   A: answer                             (the right answer; at least one A: line per question)
+#   A: other answer / another one         (alternatives: put / between them, or use several A: lines)
+#   H: a hint                             (optional; shown halfway through instead of the automatic hint)
+#   # a comment                           (lines starting with # and blank lines are ignored)
+#
+# The first player to say ANY of the answers in chat wins the point. Capitals, punctuation and the words
+# "a", "an" and "the" are ignored, so  A: The Moon  also accepts "moon!".
+# Keep each answer short and unambiguous. A question without an A: line is skipped (the game tells you).
+
+Q: What is the capital of France?
+A: paris
+
+Q: Which is the largest planet in our solar system?
+A: jupiter
+
+Q: How many legs does a spider have?
+A: eight / 8
+
+Q: What is the chemical formula for water?
+A: h2o
+
+Q: Which animal is called the king of the jungle?
+A: lion
+
+Q: How many days are in a leap year?
+A: 366
+
+Q: What is the fastest land animal?
+A: cheetah
+
+Q: What color do you get by mixing blue and yellow?
+A: green
+
+Q: What is the smallest prime number?
+A: 2 / two
+
+Q: How many continents are there?
+A: seven / 7
+
+Q: Which planet is known as the Red Planet?
+A: mars
+
+Q: What is the hardest natural substance?
+A: diamond
+
+Q: Which gas do plants take in from the air?
+A: carbon dioxide / co2
+
+Q: What is the largest ocean on Earth?
+A: pacific
+
+Q: How many sides does a hexagon have?
+A: six / 6
+
+Q: Which bird is a symbol of peace?
+A: dove
+
+Q: What do bees make?
+A: honey
+
+Q: What is the capital of Japan?
+A: tokyo
+
+Q: Which striped animal looks like a horse?
+A: zebra
+
+Q: How many strings does a standard guitar have?
+A: six / 6
+
+Q: What is frozen water called?
+A: ice
+
+Q: What is the largest mammal?
+A: blue whale / whale
+
+Q: Which season comes after winter?
+A: spring
+
+Q: How many minutes are in an hour?
+A: 60 / sixty
+
+Q: Which planet is famous for its rings?
+A: saturn
+
+Q: What is the capital of Italy?
+A: rome
+
+Q: What is a baby kangaroo called?
+A: joey
+
+Q: Which organ pumps blood around the body?
+A: heart
+
+Q: What is the tallest animal?
+A: giraffe
+
+Q: In which country are the pyramids of Giza?
+A: egypt
+
+Q: What is a group of wolves called?
+A: pack
+
+Q: How many players per side are on the field in soccer?
+A: eleven / 11
+
+Q: What fruit is the main ingredient of guacamole?
+A: avocado
+
+Q: What is the opposite direction of north?
+A: south
+
+Q: Which metal is liquid at room temperature?
+A: mercury
+
+Q: What is a baby dog called?
+A: puppy
+
+Q: Which instrument has 88 keys?
+A: piano
+
+Q: What is the largest hot desert in the world?
+A: sahara
+
+Q: What is a baby fox called?
+A: kit / cub / pup
+
+Q: Which star is closest to Earth?
+A: sun / the sun
+
+Q: What do you call a house made of ice?
+A: igloo
+
+Q: Which sea creature has eight arms?
+A: octopus
+
+Q: What is the square root of 81?
+A: nine / 9
+
+Q: How many hearts does an octopus have?
+A: three / 3
+
+Q: What is the capital of Australia?
+A: canberra
+
+Q: Which planet is closest to the sun?
+A: mercury
+
+Q: What does the H in H2O stand for?
+A: hydrogen
+
+Q: Which fruit is said to keep the doctor away?
+A: apple

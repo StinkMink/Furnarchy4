@@ -1,0 +1,6 @@
+name: Cat
+about: nya for na, extra rr, and a purr at the end.
+swap: na = nya
+swap: Na = Nya
+swap: r\b = rr
+maybe-end: 50 = *purr*

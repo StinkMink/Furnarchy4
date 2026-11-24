@@ -1,0 +1,4 @@
+name: Robot
+about: UPPERCASE and a beep at the end.
+case: upper
+end: BEEP.

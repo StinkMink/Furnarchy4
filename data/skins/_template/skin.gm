@@ -1,0 +1,108 @@
+// Furnarchy 4 skin template script (GameMonkey). See docs\SKINS.md.
+// Lines starting with // are comments.
+
+global MAX_SHOWN = 5;          // modules shown in the row
+global g_modframes = { };      // the frame built for each module
+
+// Runs once when the skin loads (the <skin onLoad="onLoad"> attribute).
+global onLoad = function( )
+{
+   global g_modframes;
+
+   n = modCount( );           // how many modules there are
+   if (n > MAX_SHOWN) {
+      n = MAX_SHOWN;
+   }
+
+   // Build one frame per module and line them up after the left end of the bar.
+   x = elemRect( elemFind( "bar_l" ) ).w;
+   for (i = 0; i < n; i+=1)
+   {
+      e = construct( "tmpl_mod" )[ 0 ];   // construct returns the new elements; [0] is the frame
+      g_modframes[ i ] = e;
+      e.x = x;
+      x += elemRect( e ).w;
+   }
+   elemFind( "bar_r" ).x = x;             // right end goes after the last module
+
+   fillModList( );
+};
+
+// Gives each frame its module: name (tooltip), picture and on/off look.
+global fillModList = function( )
+{
+   i = 0;
+   foreach (e_frame in g_modframes)
+   {
+      info = modInfo( i );                // a table: name, root, thumb, state (1 = on)
+      e_frame.tip = info.name;
+      e_frame.modIndex = i;               // any made-up attribute can carry your own data
+      e_frame.modState = info.state;
+      elemFind( "thumb", e_frame ).src = info.root + "\\" + info.thumb;
+      if (info.state & 0x1) {
+         elemFind( "slot", e_frame ).scrollY = "0";
+      }
+      else {
+         elemFind( "slot", e_frame ).scrollY = "50";
+      }
+      i += 1;
+   }
+};
+
+// The icon was clicked: show or hide the list next to it.
+global onIconClick = function( pt )
+{
+   e = elemFind( "modlist" );
+   if (e.visible == "no") {
+      e.visible = "yes";
+      this.scrollY = "0";                 // "this" is the element that got the event
+      this.tip = "Hide modules";
+   }
+   else {
+      e.visible = "no";
+      this.scrollY = "36";
+      this.tip = "Show modules";
+   }
+};
+
+global onModOver = function( pt )
+{
+   elemFind( "glow", this ).visible = "yes";
+};
+
+global onModOut = function( pt )
+{
+   elemFind( "glow", this ).visible = "no";
+};
+
+// Click: turn the module on or off.
+global onModClick = function( pt )
+{
+   if (toInt( this.modState ) & 0x1) {
+      modEnable( toInt( this.modIndex ), false );
+   }
+   else {
+      modEnable( toInt( this.modIndex ), true );
+   }
+};
+
+// Right-click: open the module's window (or its help in the chat box).
+global onModRClick = function( pt )
+{
+   modTouch( toInt( this.modIndex ) );
+};
+
+// A module was turned on or off somewhere (the tray, a command...). Every frame gets this event,
+// so check the number is yours.
+global onModState = function( mod, state )
+{
+   if (toInt( this.modIndex ) == mod) {
+      this.modState = state;
+      if (state & 0x1) {
+         elemFind( "slot", this ).scrollY = "0";
+      }
+      else {
+         elemFind( "slot", this ).scrollY = "50";
+      }
+   }
+};

@@ -1,0 +1,59 @@
+/************************************************************************/
+/* prtsshow.gm                                                          */
+/* A script that displays all the user portraits on the server in the   */
+/* portrait area.                                                       */
+/* To start at portrait index 1337 (rather than 1), do                  */
+/* @scrun prtsshow 1337                                                 */
+/* Optional extras: @scrun prtsshow <start> <step> <seconds each>       */
+/* e.g. @scrun prtsshow 1 5 8  = every 5th portrait, 8 seconds apart.   */
+/* A portrait that does not exist on the server simply does not change  */
+/* the picture, so try a bigger step or another start if it seems stuck.*/
+/************************************************************************/
+
+global g_curr_pid = 0;
+global g_sshow_cooldown = 0;
+global g_code = "";
+global g_step = 1;
+global g_delay = 5000;
+
+global onRun = function( args )
+{
+   global g_curr_pid;
+   global g_code;
+   g_code = getColors( );
+   global g_step;
+   global g_delay;
+   g_curr_pid = toInt( args[ 1 ] );
+   g_step = toInt( args[ 2 ] );
+   if (g_step < 1) { g_step = 1; }
+   g_delay = toInt( args[ 3 ] ) * 1000;
+   if (g_delay < 2000) { g_delay = 5000; }
+   
+   if (g_curr_pid <= 0) {
+      g_curr_pid = 1;
+   }
+   
+   speak( "Portrait slideshow starting at pid: ", g_curr_pid );
+};
+
+global onTick = function( dt )
+{
+   global g_curr_pid;
+   global g_sshow_cooldown;
+   global g_code;
+   global g_step;
+   global g_delay;
+   g_sshow_cooldown -= dt;
+   
+   if (g_sshow_cooldown <= 0)
+   {               
+      // name the portrait first (valid colour code + a name), then ask the client to fetch it
+      netInLine( "]f" + g_code + "pp" + g_curr_pid );
+      netInLine( "]&" + g_curr_pid + " pp" + g_curr_pid );
+      speak( "Portrait ", g_curr_pid );
+      
+      g_curr_pid += g_step;
+      
+      g_sshow_cooldown = g_delay;
+   }
+};
