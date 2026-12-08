@@ -3,7 +3,7 @@
 //   outfit               open the window          outfit NAME            put an outfit on
 //   outfit save NAME     keep what you wear       outfit desc NAME TEXT  set an outfit's description
 //   outfit del NAME      delete an outfit
-// Long description (per character, up to 290 words, far more than the client's own box allows):
+// Long description (per character, up to 300 words / 2000 characters, far more than the client's own box allows):
 //   @desc-edit  open the text file   @desc-reload  use it now   @desc-auto  use it at every login   @desc-delete  remove it
 #include <windows.h>
 #include <shellapi.h>

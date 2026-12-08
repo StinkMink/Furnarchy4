@@ -1,5 +1,5 @@
 Furnarchy module: Outfits
-Version: 1.1.1
+Version: 1.1.2
 
 How to read this file: the Version line above is this module's own number. It goes up by 1 in the last place for a fix,
 in the middle place for a new feature, and in the first place for a big rewrite. Every release adds a block under
@@ -7,6 +7,11 @@ in the middle place for a new feature, and in the first place for a big rewrite.
 
 Changes
 -------
+1.1.2
+- Long description limit raised from 290 to 300 words (1,880 to 2,000 characters). The server's own ceiling is about
+  318 words / 2,051 characters, so this leaves only about 18 words of room for description tags (Amp, away notices,
+  scripts) before the server itself would cut them off, instead of the roughly 28 words before.
+
 1.1.1
 - Long description limit is now 290 words (the server keeps about 318), so description tags still fit.
 - Long dashes, curly quotes and similar characters in the long description file become plain ones instead of showing as @.

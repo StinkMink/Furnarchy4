@@ -553,7 +553,7 @@ faster and mutes audio), cheats (libretro `.cht` files from a folder you choose 
 **Commands:** `@outfit`, `@desc-auto`, `@desc-reload`, `@desc-edit`, `@desc-delete`
 **Window:** `@outfit` or right-click the icon.
 
-Saves your description and colours under a trigger word and puts them back later. It also keeps a **long description** for each character: Furcadia's own box and login only send a short one, but the server keeps about three times as much (up to 290 words, which leaves room for tags), so Furnarchy swaps your long text in. Description tags from other modules (Amp's now-playing, away notices, scripts) stay appended to it.
+Saves your description and colours under a trigger word and puts them back later. It also keeps a **long description** for each character: Furcadia's own box and login only send a short one, but the server keeps about three times as much (up to 300 words / 2000 characters, close to the server's own ceiling), so Furnarchy swaps your long text in. Description tags from other modules (Amp's now-playing, away notices, scripts) stay appended to it, though a description that fills the limit leaves little room before the server itself cuts a tag off.
 
 | Command | What it does |
 |---|---|
@@ -563,7 +563,7 @@ Saves your description and colours under a trigger word and puts them back later
 | `@outfit desc NAME TEXT` | Sets (or creates) NAME's description text. |
 | `@outfit del NAME` (or `delete`) | Deletes an outfit. |
 | `@outfit list` | Lists the saved outfits. |
-| `@desc-edit` | Opens this character's long description in your default text editor (the first time it starts with what you wear now). Lines are joined into one description, the end is cut after 290 words, and long dashes and curly quotes become plain ones (the game would show them as `@`). |
+| `@desc-edit` | Opens this character's long description in your default text editor (the first time it starts with what you wear now). Lines are joined into one description, the end is cut after 300 words (or 2000 characters, whichever comes first), and long dashes and curly quotes become plain ones (the game would show them as `@`). |
 | `@desc-reload` | Uses the saved file as your description now. |
 | `@desc-auto` | Switches using the long description at every login on or off (on by default). |
 | `@desc-delete` | Deletes the file and puts your normal description back. |

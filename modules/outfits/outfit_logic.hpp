@@ -90,10 +90,11 @@ inline std::vector<std::string> wear_steps(const Outfit& o) {
 }
 
 // ---- long descriptions (a per-character text file that replaces the short description the client sends at login) ----
-// The server keeps about 318 words (2,051 characters). We stop at 290 words so description tags (Amp's now-playing line, away
-// notices, scripts) still fit, and keep the characters under what 290 average words need.
-constexpr std::size_t kMaxWords = 290;
-constexpr std::size_t kMaxChars = 1880;
+// The server keeps about 318 words (2,051 characters). We stop at 300 words / 2000 characters, close to that ceiling so
+// descriptions can run long; that leaves only about 18 words (51 characters) for description tags appended afterward
+// (Amp's now-playing line, away notices, scripts) before the server itself would cut them off.
+constexpr std::size_t kMaxWords = 300;
+constexpr std::size_t kMaxChars = 2000;
 
 namespace detail {
 // Windows-1252 0x80..0x9F as Unicode (0 = unused).
