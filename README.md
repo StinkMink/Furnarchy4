@@ -1,4 +1,5 @@
 # Furnarchy 4 - the proxy and its modules
+https://furnarchy.ct.ws/index.php
 
 This file explains what the Furnarchy 4 proxy does, how it is installed and run, and what every module does,
 with a clean list of every command. (How to build it is in `README-SOURCE.md`; a short install guide is in
