@@ -57,21 +57,26 @@ TEST_CASE("spice: websocket frames") {
 TEST_CASE("spice: reading the player state") {
   Track t;
   const std::string snap =
-      R"({"eventName":"SongChanged","payload":{"playerData":{"item":{"name":"Dear Policeman","artists":[{"name":"Satanic Steakhouse"},{"name":"Guest é"}],)"
+      R"({"eventName":"SongChanged","payload":{"playerData":{"item":{"name":"Dear Policeman","uri":"spotify:track:4u7EnebtmKWzUH433cf5Qv","artists":[{"name":"Satanic Steakhouse"},{"name":"Guest é"}],)"
       R"("images":[{"url":"spotify:image:small1","label":"small"},{"url":"spotify:image:big2","label":"xlarge"}],"metadata":{"title":"x"}},"isPaused":false},"isPlaying":true}})";
   CHECK(extract_track(snap, t));
   CHECK(t.title == "Dear Policeman");
   CHECK(t.artist == "Satanic Steakhouse, Guest \xC3\xA9");
   CHECK(t.art_url == "https://i.scdn.co/image/big2");
+  CHECK(t.url == "https://open.spotify.com/track/4u7EnebtmKWzUH433cf5Qv");
   CHECK(t.playing);
   const std::string paused = R"({"eventName":"PlayPauseChanged","payload":{"playerData":{"item":{"name":"T","metadata":{"artist_name":"A","image_url":"spotify:image:h"}}},"isPlaying":false}})";
   CHECK(extract_track(paused, t));
   CHECK(t.artist == "A");
   CHECK(t.art_url == "https://i.scdn.co/image/h");
+  CHECK(t.url.empty());  // no uri in this one - a local file or anything without a web link
   CHECK_FALSE(t.playing);
   CHECK_FALSE(extract_track(R"({"eventName":"Ping","payload":{"timestamp":1}})", t));
   CHECK_FALSE(extract_track("not json", t));
   CHECK_FALSE(extract_track(R"({"payload":{"playerData":{"item":{"name":""}}}})", t));
   CHECK(image_url("http://evil/x").empty());
   CHECK(image_url("https://i.scdn.co/image/z") == "https://i.scdn.co/image/z");
+  CHECK(track_url("spotify:track:abc123") == "https://open.spotify.com/track/abc123");
+  CHECK(track_url("spotify:episode:abc123").empty());  // a podcast episode has no track link
+  CHECK(track_url("").empty());
 }

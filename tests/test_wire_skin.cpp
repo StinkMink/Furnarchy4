@@ -60,6 +60,20 @@ TEST_CASE("desc tags: updates and removal resend the description") {
   CHECK(t.set(a, "x\ny") == "desc Fluffy x y");
 }
 
+TEST_CASE("desc tags: learning the base drops a trailing server-added picture (digo decoration)") {
+  // Matches a real capture: the server's own "look at yourself" rendering ends with a purchased item's
+  // auto-added <img .../> tag the player never typed. Folding that into base_ and resending it made the
+  // server rewrite it to a non-rendering "<nar>" marker and append a duplicate - this must never happen.
+  DescTags t;
+  const auto id = t.add();
+  CHECK_FALSE(t.set(id, "[AFF]").has_value());
+  const auto rewritten =
+      t.learn_base("A wolf in a cloak. <img src='http://apollo.furcadia.com/cache/610000113.png' alt='Foxen' />");
+  REQUIRE(rewritten.has_value());
+  CHECK(*rewritten == "desc A wolf in a cloak. [AFF]");
+  CHECK(t.base() == "A wolf in a cloak.");
+}
+
 TEST_CASE("desc tags: chdesc keeps its verb") {
   DescTags t;
   const auto id = t.add();

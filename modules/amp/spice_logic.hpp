@@ -323,7 +323,7 @@ inline bool parse_json(const std::string& text, Json& out) {
 
 // ---- the track -------------------------------------------------------------------------------------------------------
 struct Track {
-  std::string title, artist, art_url;  // UTF-8
+  std::string title, artist, art_url, url;  // UTF-8; url = the track's open.spotify.com link, "" if not known
   bool playing = true;
 };
 
@@ -331,6 +331,13 @@ struct Track {
 inline std::string image_url(const std::string& u) {
   if (u.rfind("spotify:image:", 0) == 0) return "https://i.scdn.co/image/" + u.substr(14);
   if (u.rfind("https://", 0) == 0) return u;
+  return {};
+}
+
+/// A Spotify URI ("spotify:track:<id>") as a plain web link anyone can open; "" for anything else (local files,
+/// podcast episodes with no such id, or an already-empty uri).
+inline std::string track_url(const std::string& uri) {
+  if (uri.rfind("spotify:track:", 0) == 0) return "https://open.spotify.com/track/" + uri.substr(14);
   return {};
 }
 
@@ -360,6 +367,9 @@ inline bool extract_track(const std::string& msg, Track& t) {
     }
   }
   if (r.artist.empty() && meta && meta->get("artist_name")) r.artist = meta->get("artist_name")->str();
+  std::string uri = item->get("uri") ? item->get("uri")->str() : std::string();
+  if (uri.empty() && meta && meta->get("uri")) uri = meta->get("uri")->str();
+  r.url = track_url(uri);
   // the biggest picture available
   const auto pick_image = [&]() -> std::string {
     std::string best;

@@ -17,6 +17,12 @@ TEST_CASE("winamp format strings") {
   CHECK(broadcast_line(":plays %song", L"X") == ":plays X");
   CHECK(broadcast_line("now %song", L"X") == "\"now X");
   CHECK(broadcast_line(":plays %song", L"").empty());
+  CHECK(replace_tags("%song (%link)", L"X", L"https://open.spotify.com/track/abc") ==
+        "X (https://open.spotify.com/track/abc)");
+  CHECK(replace_tags("%song (%link)", L"X") == "X ()");  // no link known: %link is simply empty
+  CHECK(broadcast_line(":plays %song - %link", L"X", L"https://open.spotify.com/track/abc") ==
+        ":plays X - https://open.spotify.com/track/abc");
+  CHECK(split_format("[#SM] %song (%link)") == std::pair<std::string, std::string>{"[#SM] ", ")"});
 }
 
 TEST_CASE("media sessions: choose the song") {
@@ -25,8 +31,8 @@ TEST_CASE("media sessions: choose the song") {
   CHECK(a.status == 4);
   CHECK(a.title == L"Title");
   CHECK_FALSE(parse_session(L"E", c));
-  b = {L"308046B0AF4A39CB", L"Band", L"Song", 4, L""};
-  c = {L"vlc.exe", L"Other", L"Track", 4, L""};
+  b = {L"308046B0AF4A39CB", L"Band", L"Song", 4, L"", L""};
+  c = {L"vlc.exe", L"Other", L"Track", 4, L"", L""};
   CHECK(pick_song({b}, Source::Spotify) == L"Band - Song");
   CHECK(pick_song({c}, Source::Spotify).empty());
   CHECK(pick_song({c}, Source::AnyMedia) == L"Other - Track");
@@ -311,6 +317,11 @@ TEST_CASE("discord whispers: relay text and reply rules") {
   REQUIRE(r.ok);
   CHECK(r.target == "Newbie");
   CHECK(r.text == "hello there");
+  remember_contact(contacts, "Roxy Cleo");  // a known two-word name, with no colon, shouldn't be cut at the first space
+  r = parse_discord_message("/w Roxy Cleo hi there", "", contacts);
+  REQUIRE(r.ok);
+  CHECK(r.target == "Roxy Cleo");
+  CHECK(r.text == "hi there");
   r = parse_discord_message("anything", "Fox", contacts);  // a Discord reply wins
   CHECK(r.target == "Fox");
   r = parse_discord_message("hello", "", {});

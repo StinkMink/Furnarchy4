@@ -165,9 +165,28 @@ inline WhisperRequest parse_discord_message(std::string_view content, const std:
       if (name.empty() || text.empty()) { r.error = "Use: /w Name: message"; return r; }
       r.ok = true; r.target = name; r.text = text; return r;
     }
-    const auto sp = c.find(' ');
-    if (sp == std::string::npos) { r.error = "Use: /w Name: message"; return r; }
-    r.ok = true; r.target = c.substr(0, sp); r.text = std::string(furn::text::trim(c.substr(sp + 1)));
+    // Without a colon the target might still be more than one word - a two-word Furcadia name is routine, not
+    // the exception - so try matching progressively shorter prefixes of what follows "/w " against contacts we
+    // already know, longest first, before falling back to "just the first word". Without this, "/w Roxy Cleo
+    // hi there" sent the single word "Roxy" as the whisper target, which the server read as an ambiguous partial
+    // match whenever more than one name present started with it ("More than one furre's name begins that way.").
+    std::string target, text;
+    for (std::size_t cut = c.rfind(' '); cut != std::string::npos && cut > 0; cut = c.rfind(' ', cut - 1)) {
+      const std::string cand = known(c.substr(0, cut));
+      if (!cand.empty()) {
+        target = cand;
+        text = std::string(furn::text::trim(c.substr(cut + 1)));
+        break;
+      }
+    }
+    if (target.empty()) {
+      const auto sp = c.find(' ');
+      if (sp == std::string::npos) { r.error = "Use: /w Name: message"; return r; }
+      target = c.substr(0, sp);
+      text = std::string(furn::text::trim(c.substr(sp + 1)));
+    }
+    if (text.empty()) { r.error = "Use: /w Name: message"; return r; }
+    r.ok = true; r.target = target; r.text = text;
     return r;
   }
   if (colon != std::string::npos && colon > 0 && colon <= 32) {

@@ -377,7 +377,7 @@ class AmpModule final : public furn::Module {
       if (card_ && IsWindow(card_)) DestroyWindow(card_);  // the "shown" choice is kept for next time
     }
   }
-  void on_disconnected() override { song_.clear(); dtag_dirty_ = true; tracker_.reset(); dream_.clear(); session_start_ = 0; presence_dirty_ = true; }
+  void on_disconnected() override { song_.clear(); song_url_.clear(); dtag_dirty_ = true; tracker_.reset(); dream_.clear(); session_start_ = 0; presence_dirty_ = true; }
   bool on_chatbox(std::string_view line) override {
     if (!enabled_ || !rpc_on_) return false;
     if (line.find("dream") != std::string_view::npos) {  // kept for @rpc, so a name that is not picked up can be diagnosed
@@ -448,7 +448,7 @@ class AmpModule final : public furn::Module {
     if (song != song_ || now.title != session_.title || now.artist != session_.artist) {
       session_.title = now.title;
       session_.artist = now.artist;
-      if (song != song_) { song_ = song; tag(); }
+      if (song != song_) { song_ = song; song_url_ = now.url; tag(); }
       repaint = true;
     }
     if (repaint) { update_now_label(); redraw_cards(); }
@@ -468,7 +468,7 @@ class AmpModule final : public furn::Module {
     }
     if (!enabled_) { speak("Amp isn't enabled!", true); return true; }
     if (argv.size() > 1 && argv[1] == "widget") { set_card_shown(!(card_ && IsWindow(card_))); return true; }
-    const auto line = amp::broadcast_line(bcast_fmt_, song_);
+    const auto line = amp::broadcast_line(bcast_fmt_, song_, song_url_);
     if (line.empty()) speak("No song is playing.");
     else send_to_server(line);
     return true;
@@ -518,9 +518,9 @@ class AmpModule final : public furn::Module {
     mk("BUTTON", "Customize...", BS_PUSHBUTTON | WS_TABSTOP, 232, 76, 104, 26, ID_CUSTOMIZE);
     mk("BUTTON", "Read Me", BS_PUSHBUTTON | WS_TABSTOP, 344, 76, 104, 26, ID_README);
     mk("STATIC", "", SS_LEFT | SS_ENDELLIPSIS, 12, 126, 436, 18, ID_NOW);
-    mk("STATIC", "Description tag (%song = the song):", 0, 12, 154, 280, 16, 0);
+    mk("STATIC", "Description tag (%song = the song, %link = its Spotify link, Connect API only):", 0, 12, 154, 420, 16, 0);
     mk("EDIT", "", ES_AUTOHSCROLL | WS_TABSTOP, 12, 172, 340, 22, ID_TAG, WS_EX_CLIENTEDGE);
-    mk("STATIC", "Announcement (start with : to emote):", 0, 12, 200, 280, 16, 0);
+    mk("STATIC", "Announcement (start with : to emote; %song, %link work here too):", 0, 12, 200, 420, 16, 0);
     mk("EDIT", "", ES_AUTOHSCROLL | WS_TABSTOP, 12, 218, 340, 22, ID_BCAST, WS_EX_CLIENTEDGE);
     mk("BUTTON", "Save wording", BS_PUSHBUTTON | WS_TABSTOP, 360, 216, 88, 26, ID_SAVE);
     status_ = mk("STATIC", "", SS_LEFT, 12, 248, 436, 16, ID_STATUS);
@@ -1199,6 +1199,7 @@ class AmpModule final : public furn::Module {
     source_ = s;
     save_settings();
     song_.clear();
+    song_url_.clear();
     session_ = {};
     load_art(L"");
     cooldown_ = 0;
@@ -1634,7 +1635,7 @@ class AmpModule final : public furn::Module {
   }
   void tag() {
     if (song_.empty() || tag_fmt_.empty()) desctag_set(tag_id_, "");
-    else desctag_set(tag_id_, amp::replace_tags(tag_fmt_, song_));
+    else desctag_set(tag_id_, amp::replace_tags(tag_fmt_, song_, song_url_));
   }
   // ---- cover art downloader ---------------------------------------------------------------------------------
   static bool art_host_ok(const std::string& u) {
@@ -1752,6 +1753,7 @@ class AmpModule final : public furn::Module {
     now.status = 4;
     now.title = widen_utf8(snap.track.title);
     now.artist = widen_utf8(snap.track.artist);
+    now.url = widen_utf8(snap.track.url);
     const bool same = amp::lower(smtc.title) == amp::lower(now.title);
     if (connect_art_) now.art = art_for_url(snap.track.art_url);
     if (same) {  // the Windows media controls know the same song: fill any gaps
@@ -1889,6 +1891,7 @@ class AmpModule final : public furn::Module {
   bool enabled_ = false;
   unsigned cooldown_ = 0;
   std::wstring song_;
+  std::wstring song_url_;  ///< the current song's open.spotify.com link ('' = not known)
   Session session_;
   Source source_ = Source::Winamp;
   std::string tag_fmt_ = amp::kDefaultTag, bcast_fmt_ = amp::kDefaultBroadcast;

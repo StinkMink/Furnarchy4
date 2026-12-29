@@ -38,14 +38,19 @@ inline std::wstring escape_markup(const std::wstring& s) {
   return o;
 }
 
-/// Expands %song and converts to Latin-1 (the protocol's character set); other characters become '?'.
-inline std::string replace_tags(std::string_view fmt, const std::wstring& song) {
+/// Expands %song and %link (the track's web link, empty when the source doesn't have one - plain Winamp or a
+/// generic media session never does; only the Spotify Connect API extension can) and converts to Latin-1 (the
+/// protocol's character set); other characters become '?'.
+inline std::string replace_tags(std::string_view fmt, const std::wstring& song, const std::wstring& link = L"") {
   const std::wstring safe = escape_markup(song);
   std::string out;
   auto push = [&](wchar_t c) { out.push_back(c < 256 ? static_cast<char>(static_cast<unsigned char>(c)) : '?'); };
   for (std::size_t i = 0; i < fmt.size(); ++i) {
     if (fmt[i] == '%' && fmt.compare(i, 5, "%song") == 0) {
       for (const wchar_t c : safe) push(c);
+      i += 4;
+    } else if (fmt[i] == '%' && fmt.compare(i, 5, "%link") == 0) {
+      for (const wchar_t c : link) push(c);  // a URL is already plain ASCII, so no markup-escaping needed
       i += 4;
     } else {
       push(static_cast<wchar_t>(static_cast<unsigned char>(fmt[i])));
@@ -55,17 +60,23 @@ inline std::string replace_tags(std::string_view fmt, const std::wstring& song) 
 }
 
 /// ":text" -> emote line; anything else is spoken.
-inline std::string broadcast_line(std::string_view fmt, const std::wstring& song) {
+inline std::string broadcast_line(std::string_view fmt, const std::wstring& song, const std::wstring& link = L"") {
   if (fmt.empty() || song.empty()) return {};
-  if (fmt[0] == ':') return ":" + replace_tags(fmt.substr(1), song);
-  return "\"" + replace_tags(fmt, song);
+  if (fmt[0] == ':') return ":" + replace_tags(fmt.substr(1), song, link);
+  return "\"" + replace_tags(fmt, song, link);
 }
 
-/// The text before and after %song in a tag format (what a stale copy of the tag looks like). Latin-1.
+/// The text before and after %song/%link in a tag format (what a stale copy of the tag looks like). Latin-1.
 inline std::pair<std::string, std::string> split_format(std::string_view fmt) {
-  const auto at = fmt.find("%song");
-  if (at == std::string_view::npos) return {replace_tags(fmt, L""), {}};
-  return {replace_tags(fmt.substr(0, at), L""), replace_tags(fmt.substr(at + 5), L"")};
+  std::size_t first = std::string_view::npos, last_end = 0;
+  for (const std::string_view key : {"%song", "%link"}) {
+    const auto a = fmt.find(key);
+    if (a == std::string_view::npos) continue;
+    first = std::min(first, a);
+    last_end = std::max(last_end, fmt.rfind(key) + key.size());
+  }
+  if (first == std::string_view::npos) return {replace_tags(fmt, L""), {}};
+  return {replace_tags(fmt.substr(0, first), L""), replace_tags(fmt.substr(last_end), L"")};
 }
 
 // ---- Windows media sessions (what the OBS Spotify plugin reads, via the system media controls) --------------
@@ -75,6 +86,7 @@ struct Session {
   std::wstring app, artist, title;
   int status = 0;  ///< 4 = playing
   std::wstring art;  ///< path of the album-art picture the reader saved ('' = none)
+  std::wstring url;  ///< the track's open.spotify.com link ('' = not known - only the Connect API extension has it)
 };
 
 inline std::wstring lower(std::wstring s) {

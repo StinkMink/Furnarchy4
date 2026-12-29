@@ -1,8 +1,41 @@
 #include "furn/desc_tags.hpp"
 
+#include <cctype>
+
 #include "furn/wire.hpp"
 
 namespace furn {
+
+namespace {
+// Purchased "digo" items (and similar decorations) add their own self-closing <img .../> tag to the end of the
+// description the server shows you when you look at yourself - the player never typed it, and the server keeps
+// adding it on its own regardless of what the client's own description text says. If Furnarchy folds that tag
+// into the base text it remembers (learn_base() reads the server's rendering, since account logins keep the
+// description server-side and the client never resends it on its own), the next time a tag like Amp's changes
+// and Furnarchy resends "desc <base> <tags>", it is unintentionally echoing that picture reference straight
+// back at the server as if it were the player's own text. The server then treats it as a stale repeat, rewrites
+// it to a lightweight "<nar .../>" marker the client doesn't render as a picture, and appends a fresh "<img>"
+// copy of its own - which is exactly the mangled, duplicated description players have reported. The fix is to
+// never adopt such a tag into the base in the first place: strip any trailing self-closing <img>/<nar> tag
+// (there can be more than one) before learning the base, leaving it for the server to keep adding on its own.
+std::string strip_trailing_auto_images(std::string text) {
+  for (;;) {
+    std::size_t end = text.size();
+    while (end > 0 && text[end - 1] == ' ') --end;
+    if (end == 0 || text[end - 1] != '>') { text.resize(end); return text; }
+    const std::size_t begin = text.rfind('<', end - 1);
+    if (begin == std::string::npos) { text.resize(end); return text; }
+    const std::string tag = text.substr(begin, end - begin);
+    std::size_t ni = 1;
+    while (ni < tag.size() && std::isalpha(static_cast<unsigned char>(tag[ni]))) ++ni;
+    const std::string name = tag.substr(1, ni - 1);
+    const bool is_img = name.size() == 3 && (name[0] | 0x20) == 'i' && (name[1] | 0x20) == 'm' && (name[2] | 0x20) == 'g';
+    const bool is_nar = name.size() == 3 && (name[0] | 0x20) == 'n' && (name[1] | 0x20) == 'a' && (name[2] | 0x20) == 'r';
+    if ((!is_img && !is_nar) || tag.find("src=") == std::string::npos) { text.resize(end); return text; }
+    text.erase(begin, end - begin);
+  }
+}
+}  // namespace
 
 DescTags::Id DescTags::add() {
   tags_[++next_] = "";
@@ -47,7 +80,7 @@ bool DescTags::has_tags() const {
 
 std::optional<std::string> DescTags::learn_base(std::string_view server_text) {
   if (has_base_) return std::nullopt;
-  base_ = strip_all(std::string(server_text));
+  base_ = strip_trailing_auto_images(strip_all(std::string(server_text)));
   has_base_ = true;
   last_change_ = false;
   if (!has_tags()) return std::nullopt;
