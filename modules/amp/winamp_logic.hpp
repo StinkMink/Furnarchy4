@@ -12,8 +12,8 @@
 
 namespace amp {
 
-inline constexpr const char* kDefaultTag = "[#SM] Now Playing \"<i>%song</i>\"";
-inline constexpr const char* kDefaultBroadcast = ":plays <i>%song</i> #SM";
+inline constexpr const char* kDefaultTag = "[#SM] Now Playing \"<i>%songlink</i>\"";
+inline constexpr const char* kDefaultBroadcast = ":plays <i>%songlink</i> #SM";
 inline constexpr unsigned kPollMs = 3000;
 
 /// "3. Artist - Title.mp3 - Winamp" -> "Artist - Title"
@@ -38,19 +38,33 @@ inline std::wstring escape_markup(const std::wstring& s) {
   return o;
 }
 
-/// Expands %song and %link (the track's web link, empty when the source doesn't have one - plain Winamp or a
-/// generic media session never does; only the Spotify Connect API extension can) and converts to Latin-1 (the
-/// protocol's character set); other characters become '?'.
+/// Expands %song, %link (the track's web link, empty when the source doesn't have one - plain Winamp or a generic
+/// media session never does; only the Spotify Connect API extension can) and %songlink (the song title itself as
+/// a clickable link to %link - what most people actually want shown, since a raw URL printed next to the title is
+/// ugly; falls back to plain %song text when no link is known, so it degrades gracefully for non-Spotify sources),
+/// and converts to Latin-1 (the protocol's character set); other characters become '?'.
 inline std::string replace_tags(std::string_view fmt, const std::wstring& song, const std::wstring& link = L"") {
   const std::wstring safe = escape_markup(song);
   std::string out;
   auto push = [&](wchar_t c) { out.push_back(c < 256 ? static_cast<char>(static_cast<unsigned char>(c)) : '?'); };
+  auto push_wstr = [&](const std::wstring& s) { for (const wchar_t c : s) push(c); };
   for (std::size_t i = 0; i < fmt.size(); ++i) {
-    if (fmt[i] == '%' && fmt.compare(i, 5, "%song") == 0) {
-      for (const wchar_t c : safe) push(c);
+    if (fmt[i] == '%' && fmt.compare(i, 9, "%songlink") == 0) {
+      if (link.empty()) {
+        push_wstr(safe);
+      } else {
+        push_wstr(L"<a href=\"");
+        push_wstr(link);  // a URL is already plain ASCII, so no markup-escaping needed
+        push_wstr(L"\">");
+        push_wstr(safe);
+        push_wstr(L"</a>");
+      }
+      i += 8;
+    } else if (fmt[i] == '%' && fmt.compare(i, 5, "%song") == 0) {
+      push_wstr(safe);
       i += 4;
     } else if (fmt[i] == '%' && fmt.compare(i, 5, "%link") == 0) {
-      for (const wchar_t c : link) push(c);  // a URL is already plain ASCII, so no markup-escaping needed
+      push_wstr(link);  // a URL is already plain ASCII, so no markup-escaping needed
       i += 4;
     } else {
       push(static_cast<wchar_t>(static_cast<unsigned char>(fmt[i])));
@@ -66,10 +80,10 @@ inline std::string broadcast_line(std::string_view fmt, const std::wstring& song
   return "\"" + replace_tags(fmt, song, link);
 }
 
-/// The text before and after %song/%link in a tag format (what a stale copy of the tag looks like). Latin-1.
+/// The text before and after %song/%link/%songlink in a tag format (what a stale copy of the tag looks like). Latin-1.
 inline std::pair<std::string, std::string> split_format(std::string_view fmt) {
   std::size_t first = std::string_view::npos, last_end = 0;
-  for (const std::string_view key : {"%song", "%link"}) {
+  for (const std::string_view key : {"%song", "%link", "%songlink"}) {
     const auto a = fmt.find(key);
     if (a == std::string_view::npos) continue;
     first = std::min(first, a);

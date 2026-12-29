@@ -23,6 +23,12 @@ TEST_CASE("winamp format strings") {
   CHECK(broadcast_line(":plays %song - %link", L"X", L"https://open.spotify.com/track/abc") ==
         ":plays X - https://open.spotify.com/track/abc");
   CHECK(split_format("[#SM] %song (%link)") == std::pair<std::string, std::string>{"[#SM] ", ")"});
+  // %songlink: the title itself becomes the clickable link, instead of printing the raw URL next to it.
+  CHECK(replace_tags("Now Playing \"<i>%songlink</i>\"", L"A & B", L"https://open.spotify.com/track/abc") ==
+        "Now Playing \"<i><a href=\"https://open.spotify.com/track/abc\">A &amp; B</a></i>\"");
+  CHECK(replace_tags("Now Playing \"<i>%songlink</i>\"", L"A & B") ==
+        "Now Playing \"<i>A &amp; B</i>\"");  // no link known: falls back to plain text, same as %song
+  CHECK(split_format("[#SM] %songlink!") == std::pair<std::string, std::string>{"[#SM] ", "!"});
 }
 
 TEST_CASE("media sessions: choose the song") {

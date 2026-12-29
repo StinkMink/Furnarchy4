@@ -518,9 +518,9 @@ class AmpModule final : public furn::Module {
     mk("BUTTON", "Customize...", BS_PUSHBUTTON | WS_TABSTOP, 232, 76, 104, 26, ID_CUSTOMIZE);
     mk("BUTTON", "Read Me", BS_PUSHBUTTON | WS_TABSTOP, 344, 76, 104, 26, ID_README);
     mk("STATIC", "", SS_LEFT | SS_ENDELLIPSIS, 12, 126, 436, 18, ID_NOW);
-    mk("STATIC", "Description tag (%song = the song, %link = its Spotify link, Connect API only):", 0, 12, 154, 420, 16, 0);
+    mk("STATIC", "Description tag (%song, or %songlink for the title as a clickable Spotify link; Connect API only):", 0, 12, 154, 420, 16, 0);
     mk("EDIT", "", ES_AUTOHSCROLL | WS_TABSTOP, 12, 172, 340, 22, ID_TAG, WS_EX_CLIENTEDGE);
-    mk("STATIC", "Announcement (start with : to emote; %song, %link work here too):", 0, 12, 200, 420, 16, 0);
+    mk("STATIC", "Announcement (start with : to emote; %song/%songlink/%link work here too):", 0, 12, 200, 420, 16, 0);
     mk("EDIT", "", ES_AUTOHSCROLL | WS_TABSTOP, 12, 218, 340, 22, ID_BCAST, WS_EX_CLIENTEDGE);
     mk("BUTTON", "Save wording", BS_PUSHBUTTON | WS_TABSTOP, 360, 216, 88, 26, ID_SAVE);
     status_ = mk("STATIC", "", SS_LEFT, 12, 248, 436, 16, ID_STATUS);
